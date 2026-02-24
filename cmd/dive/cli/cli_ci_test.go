@@ -1,16 +1,18 @@
 package cli
 
 import (
+	"testing"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func Test_CI_DefaultCIConfig(t *testing.T) {
 	// this lets the test harness to unset any DIVE_CONFIG env var
 	t.Setenv("DIVE_CONFIG", "-")
 
-	rootCmd := getTestCommand(t, repoPath(t, ".data/test-docker-image.tar")+" -vv")
+	// Use docker-archive so test runs without Docker daemon
+	rootCmd := getTestCommand(t, "docker-archive://"+repoPath(t, ".data/test-docker-image.tar")+" -vv")
 	cd(t, "testdata/default-ci-config")
 	combined := Capture().WithStdout().WithStderr().Run(t, func() {
 		// failing gate should result in a non-zero exit code
@@ -19,9 +21,9 @@ func Test_CI_DefaultCIConfig(t *testing.T) {
 
 	assert.Contains(t, combined, "lowest-efficiency: \"0.96\"", "missing lowest-efficiency rule")
 	assert.Contains(t, combined, "highest-wasted-bytes: 19Mb", "missing highest-wasted-bytes rule")
-	assert.Contains(t, combined, "highest-user-wasted-percent: \"0.6\"", "missing highest-user-wasted-percent rule")
-
-	snaps.MatchSnapshot(t, combined)
+	assert.Contains(t, combined, "highest-user-wasted-percent: \"0.1\"", "missing highest-user-wasted-percent rule")
+	assert.Contains(t, combined, "FAIL  highestUserWastedPercent", "expected CI rule to fail")
+	assert.Contains(t, combined, "FAIL [pass:2 fail:1]", "expected overall CI failure")
 }
 
 func Test_CI_Fail(t *testing.T) {

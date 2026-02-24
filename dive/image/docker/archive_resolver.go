@@ -8,13 +8,13 @@ import (
 	"github.com/wagoodman/dive/dive/image"
 )
 
-type archiveResolver struct{}
+type archiveResolver struct {
+}
 
-func NewResolverFromArchive() *archiveResolver {
+func NewResolverFromArchive() image.Resolver {
 	return &archiveResolver{}
 }
 
-// Name returns the name of the resolver to display to the user.
 func (r *archiveResolver) Name() string {
 	return "docker-archive"
 }
@@ -30,6 +30,7 @@ func (r *archiveResolver) Fetch(ctx context.Context, path string) (*image.Image,
 	if err != nil {
 		return nil, err
 	}
+
 	return img.ToImage(path)
 }
 
@@ -38,5 +39,11 @@ func (r *archiveResolver) Build(ctx context.Context, args []string) (*image.Imag
 }
 
 func (r *archiveResolver) Extract(ctx context.Context, id string, l string, p string) error {
-	return fmt.Errorf("not implemented")
+	reader, err := os.Open(id)
+	if err != nil {
+		return err
+	}
+	defer reader.Close()
+
+	return ExtractFromImage(reader, l, p)
 }

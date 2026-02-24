@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
+	scimage "github.com/anchore/stereoscope/pkg/image"
 	"github.com/wagoodman/dive/dive/image"
-	"github.com/wagoodman/dive/dive/image/docker"
-	"github.com/wagoodman/dive/dive/image/podman"
+	"github.com/wagoodman/dive/dive/image/stereoscope"
 )
 
 const (
@@ -62,11 +62,12 @@ func DeriveImageSource(image string) (ImageSource, string) {
 func GetImageResolver(r ImageSource) (image.Resolver, error) {
 	switch r {
 	case SourceDockerEngine:
-		return docker.NewResolverFromEngine(), nil
+		return stereoscope.NewResolver(scimage.DockerDaemonSource), nil
 	case SourcePodmanEngine:
-		return podman.NewResolverFromEngine(), nil
+		return stereoscope.NewResolver(scimage.PodmanDaemonSource), nil
 	case SourceDockerArchive:
-		return docker.NewResolverFromArchive(), nil
+		// empty source: stereoscope auto-detects from path (docker-archive, oci-archive, etc.)
+		return stereoscope.NewResolver(scimage.Source("")), nil
 	}
 
 	return nil, fmt.Errorf("unable to determine image resolver")

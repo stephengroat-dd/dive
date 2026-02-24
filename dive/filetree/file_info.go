@@ -141,3 +141,25 @@ func getHashFromReader(reader io.Reader) uint64 {
 
 	return h.Sum64()
 }
+
+// HashFromReader computes the xxhash of the reader contents. Used when building
+// FileInfo from external sources (e.g. stereoscope) that provide content via reader.
+func HashFromReader(reader io.Reader) uint64 {
+	return getHashFromReader(reader)
+}
+
+// NewFileInfoWithHash builds FileInfo from explicit fields and a precomputed content hash.
+// Use HashFromReader when content is available from an io.Reader.
+func NewFileInfoWithHash(path string, typeFlag byte, linkname string, size int64, mode os.FileMode, uid, gid int, isDir bool, hash uint64) FileInfo {
+	return FileInfo{
+		Path:     path,
+		TypeFlag: typeFlag,
+		Linkname: linkname,
+		hash:     hash,
+		Size:     size,
+		Mode:     mode,
+		Uid:      uid,
+		Gid:      gid,
+		IsDir:    isDir,
+	}
+}
